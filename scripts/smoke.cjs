@@ -1,0 +1,112 @@
+const { _electron: electron } = require('playwright');
+const path = require('node:path');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+async function waitState(page, predicate, timeout = 15000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    const state = await page.evaluate(() => window.buddy.getState());
+    if (predicate(state)) return state;
+    await new Promise(resolve => setTimeout(resolve, 150));
+  }
+  throw new Error(`State condition not met after ${timeout} ms`);
+}
+async function main() {
+  const root = path.join(__dirname, '..'); fs.mkdirSync(path.join(root, 'artifacts'), { recursive: true });
+  const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
+  const app = await electron.launch({ args: [root, '--smoke', `--smoke-profile=${Date.now()}`, '--settings'], env });
+  const errors = [];
+  app.on('window', page => { page.on('pageerror', e => errors.push(e.message)); });
+  try {
+    const panel = await app.waitForEvent('window', { predicate: p => p.url().endsWith('settings.html') }).catch(() => null);
+    const settings = panel || app.windows().find(p => p.url().endsWith('settings.html'));
+    assert.ok(settings, 'settings window opens');
+    await settings.waitForSelector('#hero-character[data-frame]');
+    assert.equal(await settings.locator('#start').count(), 0);
+    await settings.screenshot({ path: path.join(root, 'artifacts/01-companion.png') });
+    await settings.locator('[data-page=rhythm]').click();
+    await settings.locator('#interval').fill('30');
+    await settings.locator('#save').click();
+    await waitState(settings, s => s.settings.intervalMinutes === 30);
+    await settings.screenshot({ path: path.join(root, 'artifacts/02-rhythm.png') });
+    await settings.locator('[data-page=home]').click();
+    await settings.locator('[data-action=eat]').click();
+    await settings.waitForFunction(() => document.querySelector('#hero-character').dataset.animation === 'eat');
+    await settings.screenshot({ path: path.join(root, 'artifacts/03-eating.png') });
+    const frames = new Set();
+    for (let i = 0; i < 8; i++) { frames.add(await settings.locator('#hero-character').getAttribute('data-frame')); await settings.waitForTimeout(190); }
+    assert.ok(frames.size >= 2, 'eating uses actual different animation frames');
+    await settings.locator('#preview').click();
+    await waitState(settings, s => s.preview);
+    const reminder = app.windows().find(p => p.url().endsWith('reminder.html'));
+    await reminder.waitForSelector('#name');
+    await reminder.screenshot({ path: path.join(root, 'artifacts/04-reminder.png') });
+    const focusTitle = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getFocusedWindow()?.getTitle());
+    assert.equal(focusTitle, '歇一会儿 · 吉伊的陪伴手帐', 'reminder must not steal focus');
+    await reminder.locator('#ack').click({ force: true });
+    await waitState(settings, s => !s.preview);
+    await settings.evaluate(() => window.buddy.command('visibility'));
+    assert.equal((await settings.evaluate(() => window.buddy.getState())).settings.petVisible, false);
+    await waitState(settings, s => s.probeHealthy);
+    await app.evaluate(({ app, BrowserWindow }) => { const w = BrowserWindow.getAllWindows().find(w => w.getTitle().includes('陪伴手帐')); app.focus({ steal: true }); w.setAlwaysOnTop(true); w.show(); w.focus(); w.setFullScreen(true); });
+    await waitState(settings, s => s.fullscreen);
+    assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => w.getTitle() === '吉伊 · 桌面陪伴').isVisible()), false);
+    await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows().find(w => w.getTitle().includes('陪伴手帐')); w.setFullScreen(false); w.setAlwaysOnTop(false); });
+    await waitState(settings, s => !s.fullscreen);
+    assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => w.getTitle() === '吉伊 · 桌面陪伴').isVisible()), false, 'manually hidden pet stays hidden after fullscreen');
+    await settings.evaluate(() => window.buddy.command('preview'));
+    assert.equal((await settings.evaluate(() => window.buddy.getState())).settings.petVisible, false, 'reminder does not unhide pet');
+    await settings.evaluate(() => window.buddy.command('ack'));
+    await settings.evaluate(() => window.buddy.command('pause', '30'));
+    assert.equal((await settings.evaluate(() => window.buddy.getState())).status.paused, true);
+    await settings.evaluate(() => window.buddy.command('pause', 'resume'));
+    assert.equal((await settings.evaluate(() => window.buddy.getState())).status.paused, false);
+    await settings.evaluate(() => window.buddy.command('visibility'));
+    await settings.locator('[data-page=activities]').click();
+    await settings.locator('#add-activity').click();
+    assert.equal(await settings.locator('.activity-item').count(), 13);
+    await settings.screenshot({ path: path.join(root, 'artifacts/05-library.png') });
+    await settings.locator('[data-page=calendar]').click();
+    await settings.locator('#override-date').fill('2026-12-19');
+    await settings.locator('#add-override').click();
+    assert.ok(await settings.locator('#overrides').textContent().then(t => t.includes('2026-12-19')));
+    await settings.screenshot({ path: path.join(root, 'artifacts/06-calendar.png') });
+    await settings.locator('#save').click();
+    await waitState(settings, s => s.settings.activities.length === 13);
+    await settings.locator('[data-page=preferences]').click();
+    await settings.screenshot({ path: path.join(root, 'artifacts/07-preferences.png') });
+    await settings.locator('[data-page=home]').click();
+    await settings.evaluate(() => window.buddy.command('animation', 'idle'));
+    await settings.evaluate(async () => {
+      const state = await window.buddy.getState();
+      const d = new Date();
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      await window.buddy.save({ ...state.settings, intervalMinutes: 1, periods: [{ start: '00:00', end: '23:59' }], overrides: { [key]: true } });
+    });
+    const dueBeforePreview = (await settings.evaluate(() => window.buddy.getState())).status.dueAt;
+    await settings.evaluate(() => window.buddy.command('preview'));
+    await settings.evaluate(() => window.buddy.command('ack'));
+    assert.equal((await settings.evaluate(() => window.buddy.getState())).status.dueAt, dueBeforePreview, 'preview must not change the real timer');
+    console.log('Waiting for a real one-minute reminder to validate the end-to-end timer…');
+    await waitState(settings, s => s.status.pending, 70000);
+    await waitState(settings, s => !s.fullscreen);
+    assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => w.getTitle() === '吉伊 · 该歇一会儿啦').isVisible()), true, 'real due reminder is visible');
+    await reminder.screenshot({ path: path.join(root, 'artifacts/08-live-reminder.png') });
+    const actual = await settings.evaluate(() => window.buddy.getState());
+    assert.equal(actual.preview, false);
+    assert.ok(actual.activity?.name, 'real timer picks an activity');
+    await reminder.click('#larger');
+    await reminder.waitForFunction(() => innerWidth > 408);
+    const resized = await settings.evaluate(() => window.buddy.getState());
+    assert.equal(resized.status.pending, true);
+    assert.equal(resized.reminderEpisode, actual.reminderEpisode);
+    assert.equal(resized.activity.id, actual.activity.id);
+    await reminder.locator('#ack').click({ force: true });
+    const acknowledged = await settings.evaluate(() => window.buddy.getState());
+    assert.equal(acknowledged.status.pending, false);
+    assert.ok(acknowledged.status.dueAt > Date.now() + 58000, 'acknowledgement starts a full new interval');
+    assert.deepEqual(errors, [], 'no renderer exceptions');
+    console.log('Desktop smoke passed: animated frames, settings persistence, non-focusing reminder, actual Windows fullscreen detection, hidden pet, pause/resume, activity editor, date override.');
+  } finally { await app.close(); }
+}
+main().catch(e => { console.error(e); process.exitCode = 1; });

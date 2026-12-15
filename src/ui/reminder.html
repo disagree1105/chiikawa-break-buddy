@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"><title>吉伊 · 该歇一会儿啦</title><link rel="stylesheet" href="reminder.css"></head><body>
+<main class="reminder"><div class="pet-portrait"><canvas width="512" height="512" aria-label="吉伊敲屏幕提醒"></canvas><span class="tap">休息一下</span></div>
+<section class="card"><div class="eyebrow"><span class="dot"></span> <span id="reminder-character">吉伊的休息小纸条</span> <span id="preview-label"></span></div><div class="heading"><h1 id="name">远眺一下</h1><span id="duration">1 分钟</span></div><p id="text">把目光从屏幕移开，看看窗外远处的风景。</p><button id="ack">知道了 <span>♡</span></button></section></main>
+<div class="scale-controls" role="group" aria-label="提醒框大小">
+  <label for="reminder-scale">大小</label>
+  <button id="smaller" aria-label="缩小提醒框">−</button>
+  <input id="reminder-scale" type="range" min="75" max="150" step="5" value="100">
+  <button id="larger" aria-label="放大提醒框">+</button>
+  <button id="scale-value" title="恢复到 100%" aria-label="恢复默认大小">100%</button>
+</div><script type="module" src="reminder.js"></script></body></html>

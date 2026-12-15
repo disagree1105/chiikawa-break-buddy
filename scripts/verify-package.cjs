@@ -1,0 +1,56 @@
+const { _electron: electron } = require('playwright');
+const path = require('node:path');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+(async () => {
+  const root = path.join(__dirname, '..');
+  const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
+  env.BUDDY_TEST_ROOT = root;
+  const app = await electron.launch({ executablePath: path.join(root, 'release/win-unpacked/Chiikawa Break Buddy.exe'), args: ['--settings', '--smoke', `--smoke-profile=${Date.now()}`], env });
+  try {
+    const end = Date.now() + 15000;
+    let panel;
+    while (!panel && Date.now() < end) { panel = app.windows().find(w => w.url().endsWith('settings.html')); if (!panel) await new Promise(r => setTimeout(r, 100)); }
+    assert.ok(panel, 'packaged settings window opens');
+    assert.equal(await app.evaluate(({ app }) => app.isPackaged), true);
+    await panel.waitForSelector('#hero-character[data-frame]');
+    await panel.evaluate(() => window.buddy.command('animation', 'idle'));
+    await panel.screenshot({ path: path.join(root, 'artifacts/09-packaged-companion.png') });
+    let state = await panel.evaluate(() => window.buddy.getState());
+    assert.equal(state.settings.intervalMinutes, 45, 'normal user profile keeps default interval');
+    assert.equal(state.settings.activities.length, 12, 'test data is not bundled');
+    assert.equal(state.calendar.available, true, 'bundled calendar available offline');
+    const petPage = app.windows().find(w => w.url().endsWith('pet.html'));
+    await petPage.waitForSelector('canvas[data-frame]');
+    const before = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => w.getTitle() === '吉伊 · 桌面陪伴').getBounds());
+    await petPage.mouse.move(110, 130); await petPage.mouse.down();
+    await petPage.mouse.move(60, 80, { steps: 8 }); await petPage.mouse.up();
+    await new Promise(r => setTimeout(r, 400));
+    const after = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => w.getTitle() === '吉伊 · 桌面陪伴').getBounds());
+    assert.ok(Math.abs(after.x - before.x) + Math.abs(after.y - before.y) > 15, 'packaged desktop pet can actually be dragged');
+    await petPage.screenshot({ path: path.join(root, 'artifacts/11-packaged-pet.png') });
+    await panel.locator('#preview').click();
+    assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => w.getTitle() === '吉伊 · 桌面陪伴').isVisible()), false, 'only the reminder portrait is visible');
+    const reminder = app.windows().find(w => w.url().endsWith('reminder.html'));
+    await reminder.waitForSelector('canvas[data-frame]');
+    await reminder.screenshot({ path: path.join(root, 'artifacts/10-packaged-reminder.png') });
+    await reminder.locator('#ack').click({ force: true });
+    assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => w.getTitle() === '吉伊 · 桌面陪伴').isVisible()), true, 'desktop pet returns after dismissal');
+    await panel.evaluate(() => window.buddy.command('appearance', { character: 'hachiware', skin: 'ana' }));
+    await panel.waitForSelector('#hero-character[data-character=hachiware][data-skin=ana]');
+    await panel.locator('[data-page=wardrobe]').click();
+    await panel.waitForFunction(() => document.querySelectorAll('#skin-grid canvas[data-loaded=true]').length === 11);
+    assert.equal(await panel.locator('#skin-grid canvas[data-error]').count(), 0);
+    await panel.screenshot({ path: path.join(root, 'artifacts/15-packaged-wardrobe.png') });
+    await panel.evaluate(() => window.buddy.command('appearance', { character: 'usagi', skin: 'magical' }));
+    await panel.evaluate(() => window.buddy.command('preview'));
+    await reminder.waitForSelector('canvas[data-character=usagi][data-skin=magical]');
+    assert.equal(await reminder.locator('.tap').textContent(), '休息一下');
+    await reminder.screenshot({ path: path.join(root, 'artifacts/16-packaged-themed-reminder.png') });
+    await reminder.locator('#ack').click({ force: true });
+    const folders = await app.evaluate(({ app }) => ({ data: app.getPath('userData'), resources: process.resourcesPath }));
+    console.log('Packaged app passed:', JSON.stringify(folders));
+    assert.ok(fs.existsSync(path.join(root, 'release/win-unpacked/resources/native/foreground.ps1')), 'native helper is bundled');
+    assert.ok(fs.existsSync(path.join(root, 'release/win-unpacked/使用说明.md')), 'instructions are bundled');
+  } finally { await app.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });

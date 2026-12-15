@@ -1,0 +1,82 @@
+{
+  "name": "chiikawa-break-buddy",
+  "version": "0.2.1",
+  "description": "Chiikawa desktop companions and break reminders",
+  "main": "src/main.cjs",
+  "author": "",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "test:desktop": "node scripts/smoke.cjs",
+    "pack": "electron-builder --win dir --x64",
+    "dist": "node scripts/package.cjs",
+    "test:wardrobe": "node scripts/wardrobe.cjs",
+    "dist:mac": "node scripts/package-mac.cjs",
+    "pack:mac": "node scripts/package-mac.cjs --dir"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "playwright": "^1.57.0"
+  },
+  "build": {
+    "appId": "local.chiikawa.breakbuddy",
+    "productName": "Chiikawa Break Buddy",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "native/foreground.ps1",
+        "to": "native/foreground.ps1"
+      }
+    ],
+    "win": {
+      "target": "dir",
+      "icon": "assets/app-icon.png",
+      "signExecutable": false
+    },
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/app-icon.png",
+      "category": "public.app-category.healthcare-fitness",
+      "minimumSystemVersion": "12.0",
+      "artifactName": "Chiikawa-Break-Buddy-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "LSUIElement": true
+      },
+      "extraResources": [
+        {
+          "from": "native/bin/${arch}/foreground-mac",
+          "to": "native/foreground-mac"
+        }
+      ]
+    }
+  }
+}

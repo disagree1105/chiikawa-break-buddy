@@ -1,0 +1,6 @@
+node_modules/
+release/
+artifacts/
+.test-profile*/
+*.log
+native/bin/

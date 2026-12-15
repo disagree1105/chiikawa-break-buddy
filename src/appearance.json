@@ -1,0 +1,20 @@
+{
+  "characters": [
+    { "id": "chiikawa", "name": "吉伊", "english": "Chiikawa", "description": "小小一只，陪你度过平常的一天。" },
+    { "id": "hachiware", "name": "小八", "english": "Hachiware", "description": "蓝白色的小伙伴，和你一起发现快乐。" },
+    { "id": "usagi", "name": "乌萨奇", "english": "Usagi", "description": "元气满满的长耳朵，陪你认真玩、好好休息。" }
+  ],
+  "skins": [
+    { "id": "classic", "name": "经典原貌", "category": "日常", "description": "熟悉的模样，最自在的陪伴。" },
+    { "id": "pajamas", "name": "软软睡衣", "category": "日常", "description": "穿上柔软的睡衣，慢下来也很好。" },
+    { "id": "kfc", "name": "肯德基主题", "category": "职业", "description": "红白制服与小领结，今天也元气开工。" },
+    { "id": "mcdonalds", "name": "麦当劳主题", "category": "职业", "description": "红色帽子、耳麦和围裙，快乐补给站。" },
+    { "id": "cafe", "name": "餐厅小厨师", "category": "职业", "description": "戴上厨师帽，为平常的一天加一点甜。" },
+    { "id": "sheep", "name": "羊年绒绒", "category": "节日", "description": "卷卷羊角、绒绒外套与一只小铃铛。" },
+    { "id": "ana", "name": "ANA 空中旅伴", "category": "职业", "description": "带上好心情，准备开启一段轻松旅程。" },
+    { "id": "festival", "name": "夏日祭", "category": "节日", "description": "换上浴衣，听一场夏夜的风。" },
+    { "id": "angel", "name": "软萌小天使", "category": "幻想", "description": "小光环与柔软羽翼，把温柔留给你。" },
+    { "id": "devil", "name": "俏皮小恶魔", "category": "幻想", "description": "小角、蝙蝠翅膀和一点点调皮。" },
+    { "id": "magical", "name": "魔法少女", "category": "幻想", "description": "蝴蝶结与星星，收集日常的小魔法。" }
+  ]
+}
