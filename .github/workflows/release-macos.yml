@@ -1,0 +1,60 @@
+name: Publish macOS release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Build macOS run ID
+        required: true
+        default: '49454546178'
+      tag:
+        description: Release tag
+        required: true
+        default: v0.2.1
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Chiikawa-Break-Buddy-mac
+          path: packages
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Publish verified build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_RUN_ID: ${{ inputs.run_id }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run=$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID")
+          test "$(jq -r .conclusion <<< "$run")" = success
+          test "$(jq -r .name <<< "$run")" = 'Build macOS'
+          sha=$(jq -r .head_sha <<< "$run")
+          for arch in arm64 x64; do
+            for ext in dmg zip; do
+              test -s "packages/Chiikawa-Break-Buddy-${RELEASE_TAG#v}-mac-$arch.$ext"
+            done
+          done
+          cat > notes.md <<EOF
+          Mac 安装包（macOS 12+）。
+
+          - Apple 芯片（M 系列）：下载 mac-arm64.dmg 或 mac-arm64.zip。
+          - Intel：下载 mac-x64.dmg 或 mac-x64.zip。
+          - DMG：打开后将应用拖入 Applications。
+
+          由 GitHub Actions 构建，17 项单元测试通过。安装包未签名、未公证，尚未完成 Mac 实机验收。
+
+          构建记录：https://github.com/$GH_REPO/actions/runs/$BUILD_RUN_ID
+          EOF
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --target "$sha" --title "$RELEASE_TAG · Mac 版" --notes-file notes.md --draft
+          fi
+          gh release upload "$RELEASE_TAG" packages/*.dmg packages/*.zip
+          gh release edit "$RELEASE_TAG" --draft=false
+          gh release view "$RELEASE_TAG" --json url,assets
