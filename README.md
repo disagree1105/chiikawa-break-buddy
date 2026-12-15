@@ -9,14 +9,14 @@ Windows 10/11 x64 与 macOS 12+（Apple 芯片 / Intel）桌面久坐提醒助�
 ```sh
 npm ci
 npm start
-# 同时构建 Apple 芯片和 Intel 的 DMG、ZIP
+# 同时构建 Apple 芯片和 Intel 的 DMG
 npm run dist:mac
 # 或只构建一个架构
 npm run dist:mac -- --arm64
 npm run dist:mac -- --x64
 ```
 
-产物位于 `release/Chiikawa-Break-Buddy-0.2.1-mac-{arm64,x64}.{dmg,zip}`。打开 DMG，把应用拖到 Applications，再从 Applications 启动。菜单栏角色图标提供设置、暂停和退出菜单；macOS 点击菜单栏图标展开菜单，选择「打开陪伴手帐 / 设置」。支持桌宠右键或 Control 点按。
+产物位于 `release/Chiikawa-Break-Buddy-0.2.1-mac-{arm64,x64}.dmg`。打开 DMG，把应用拖到 Applications，再从 Applications 启动。菜单栏角色图标提供设置、暂停和退出菜单；macOS 点击菜单栏图标展开菜单，选择「打开陪伴手帐 / 设置」。支持桌宠右键或 Control 点按。
 
 Mac 版默认不显示 Dock 图标，关闭手帐后继续陪伴。设置位于 `~/Library/Application Support/chiikawa-break-buddy/`。登录启动需使用已安装的应用；可靠生效需要签名、公证，并可能需要在「系统设置 → 通用 → 登录项」批准。
 
