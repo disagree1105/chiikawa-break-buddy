@@ -25,4 +25,4 @@ for (const arch of arches) {
 }
 const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
 run(require('electron'), [path.join(root, 'scripts/make-icon.cjs')], env);
-run(process.execPath, [path.join(root, 'node_modules/electron-builder/cli.js'), '--mac', ...(args.includes('--dir') ? ['--dir'] : []), ...arches.map(arch => `--${arch}`)]);
+run(process.execPath, [path.join(root, 'node_modules/electron-builder/cli.js'), '--mac', '--publish', 'never', ...(args.includes('--dir') ? ['--dir'] : []), ...arches.map(arch => `--${arch}`)]);
