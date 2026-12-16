@@ -1,4 +1,13 @@
 // The original transparent atlas stays intact. Frames are clipped at runtime.
+export function drawFrame(ctx, image, skin, frame) {
+  const columns = skin === 'sushi' ? 2 : 4;
+  const w = image.naturalWidth / columns, h = image.naturalHeight / (skin === 'sushi' ? 1 : 4);
+  const side = ctx.canvas.width, scale = side / Math.max(w, h);
+  ctx.clearRect(0, 0, side, side);
+  ctx.drawImage(image, frame % columns * w, Math.floor(frame / columns) * h, w, h,
+    (side - w * scale) / 2, (side - h * scale) / 2, w * scale, h * scale);
+}
+
 export class Sprite {
   constructor(canvas, mode = 'idle') {
     this.canvas = canvas; this.ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -30,9 +39,7 @@ export class Sprite {
     };
     const sequence = sequences[this.mode] || sequences.idle;
     const [frame, ms] = sequence[this.index++ % sequence.length];
-    this.ctx.clearRect(0, 0, 512, 512);
-    const w = this.image.naturalWidth / 4, h = this.image.naturalHeight / 4;
-    this.ctx.drawImage(this.image, frame % 4 * w, Math.floor(frame / 4) * h, w, h, 0, 0, 512, 512);
+    drawFrame(this.ctx, this.image, this.canvas.dataset.skin, frame);
     this.canvas.dataset.frame = frame; this.canvas.dataset.animation = this.mode;
     const delay = ['eat', 'sleep', 'office', 'play'].includes(this.mode) ? Math.round(ms * 1.8) : ms;
     this.timer = setTimeout(() => this.step(), delay);

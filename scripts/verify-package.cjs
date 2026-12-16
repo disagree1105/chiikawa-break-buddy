@@ -39,7 +39,7 @@ const assert = require('node:assert/strict');
     await panel.evaluate(() => window.buddy.command('appearance', { character: 'hachiware', skin: 'ana' }));
     await panel.waitForSelector('#hero-character[data-character=hachiware][data-skin=ana]');
     await panel.locator('[data-page=wardrobe]').click();
-    await panel.waitForFunction(() => document.querySelectorAll('#skin-grid canvas[data-loaded=true]').length === 11);
+    await panel.waitForFunction(count => document.querySelectorAll('#skin-grid canvas[data-loaded=true]').length === count, require('../src/appearance.json').skins.length);
     assert.equal(await panel.locator('#skin-grid canvas[data-error]').count(), 0);
     await panel.screenshot({ path: path.join(root, 'artifacts/15-packaged-wardrobe.png') });
     await panel.evaluate(() => window.buddy.command('appearance', { character: 'usagi', skin: 'magical' }));

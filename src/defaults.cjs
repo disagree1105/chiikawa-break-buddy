@@ -19,10 +19,16 @@ function defaults() {
     version: 1, intervalMinutes: 45, character: 'chiikawa', skin: 'classic',
     periods: [{ start: '09:00', end: '12:00' }, { start: '13:30', end: '18:00' }],
     dayMode: 'legal', weekdays: [1, 2, 3, 4, 5], overrides: {},
-    autoCalendar: true, sound: false, autostart: false,
+    autoCalendar: true, sound: false, autostart: false, countdown: null,
     petVisible: true, alwaysOnTop: true, petSize: 180, position: null,
     reminderDisplay: 'pet', reminderScale: 100, pause: null, activities: structuredClone(activities)
   };
+}
+
+function createCountdown({ event, seconds } = {}, dueAt = Date.now() + seconds * 1000) {
+  if (typeof event !== 'string' || !event.trim() || event.length > 60) throw new Error('请填写 1–60 个字的提醒事件。');
+  if (!Number.isInteger(seconds) || seconds < 1 || seconds >= 360000) throw new Error('倒计时请设置为 1 秒至 99 小时 59 分 59 秒。');
+  return { event: event.trim(), seconds, dueAt };
 }
 
 function validateSettings(input) {
@@ -52,6 +58,12 @@ function validateSettings(input) {
   if (!Number.isFinite(Number(input.petSize)) || input.petSize < 60 || input.petSize > 320) throw new Error('角色大小须为 60–320。');
   const reminderScale = input.reminderScale ?? 100;
   if (!Number.isInteger(reminderScale) || reminderScale < 75 || reminderScale > 150) throw new Error('提醒框大小须为 75%–150%。');
-  return { ...input, reminderScale, intervalMinutes: n, periods, petSize: Number(input.petSize), activities: input.activities.map(a => ({ ...a, seconds: Number(a.seconds) })) };
+  let countdown = null;
+  const saved = input.countdown;
+  if (Number.isSafeInteger(saved?.dueAt) && saved.dueAt > 0 && saved.dueAt <= 8640000000000000) {
+    try { countdown = createCountdown(saved, saved.dueAt); }
+    catch { /* Ignore an invalid timer without resetting other settings. */ }
+  }
+  return { ...input, countdown, reminderScale, intervalMinutes: n, periods, petSize: Number(input.petSize), activities: input.activities.map(a => ({ ...a, seconds: Number(a.seconds) })) };
 }
-module.exports = { defaults, validateSettings };
+module.exports = { defaults, validateSettings, createCountdown };

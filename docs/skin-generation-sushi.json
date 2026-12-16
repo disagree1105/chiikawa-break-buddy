@@ -1,0 +1,93 @@
+{
+  "tool": "built-in imagegen",
+  "transparent_background": true,
+  "records": [
+    {
+      "role": "chiikawa",
+      "id": "sanrio",
+      "prompt": "Edit image 1 preserving its exact 4x4 grid, identity of chiikawa, face, warm brown outlines, flat pastel fills, and 16 poses. Image 2 is user theme reference. Chiikawa with tiny white blue-eyed floppy-eared Cinnamoroll flying on viewer left holding a milk carton. Match the Sanrio supermarket shopping pair in image 2. Include this same small companion beside the larger protagonist in ALL frames. In first two poses protagonist holds a small pink grocery basket filled with groceries. Keep the pair compact and centered together. No text. Square transparent atlas, exactly FOUR rows of FOUR uniformly sized cells, each full sprite centered with 6% clear padding each side within its own cell. Row 1 idle open, blink, hold riceball, bite riceball. Row 2 curled asleep, sleep bubble, mint laptop typing, typing alternate paw. Row 3 gamepad focused, gamepad happy, raise paw, tap with marks. Row 4 raise paw, tap with marks, hold cream pink-heart sign, same sign blinking. Keep theme throughout. No scenery, shadows, words, labels or grid. Genuine alpha.",
+      "destination": "assets/chiikawa/sanrio-atlas.png",
+      "reference": 1
+    },
+    {
+      "role": "hachiware",
+      "id": "sanrio",
+      "prompt": "Edit image 1 preserving its exact 4x4 grid, identity of hachiware, face, warm brown outlines, flat pastel fills, and 16 poses. Image 2 is user theme reference. Use the lower left shopping duo from image 2, the blue-eared cat and the small red-bow white cat friend with yellow shirt holding a grocery bag. Blue-eared cat is protagonist, little friend beside it in each cell, both with a bag of oranges in first two poses. Square transparent atlas, exactly FOUR rows of FOUR uniformly sized cells, each full sprite centered with 6% clear padding each side within its own cell. Row 1 idle open, blink, hold riceball, bite riceball. Row 2 curled asleep, sleep bubble, mint laptop typing, typing alternate paw. Row 3 gamepad focused, gamepad happy, raise paw, tap with marks. Row 4 raise paw, tap with marks, hold cream pink-heart sign, same sign blinking. Keep theme throughout. No scenery, shadows, words, labels or grid. Genuine alpha.",
+      "destination": "assets/hachiware/sanrio-atlas.png",
+      "reference": 1
+    },
+    {
+      "role": "usagi",
+      "id": "sanrio",
+      "prompt": "Edit image 1 preserving its exact 4x4 grid, identity of usagi, face, warm brown outlines, flat pastel fills, and 16 poses. Image 2 is user theme reference. Usagi with tiny pale yellow Pompompurin in his brown beret holding a snack box on viewer left. Match the Sanrio supermarket shopping pair in image 2. Include this same small companion beside the larger protagonist in ALL frames. In first two poses protagonist holds a small pink grocery basket filled with groceries. Keep the pair compact and centered together. No text. Square transparent atlas, exactly FOUR rows of FOUR uniformly sized cells, each full sprite centered with 6% clear padding each side within its own cell. Row 1 idle open, blink, hold riceball, bite riceball. Row 2 curled asleep, sleep bubble, mint laptop typing, typing alternate paw. Row 3 gamepad focused, gamepad happy, raise paw, tap with marks. Row 4 raise paw, tap with marks, hold cream pink-heart sign, same sign blinking. Keep theme throughout. No scenery, shadows, words, labels or grid. Genuine alpha.",
+      "destination": "assets/usagi/sanrio-atlas.png",
+      "reference": 1
+    },
+    {
+      "role": "chiikawa",
+      "id": "sushi",
+      "prompt": "Edit the supplied reference art into a transparent 2:1 landscape sprite strip with exactly TWO equal square cells side by side. Isolate ONLY LEFT Chiikawa lying completely flat on belly with chin on ground, tiny paws, a curved pink tuna slice draped across back. Duplicate the exact same pose in both halves at the exact same scale, baseline and position. Left half open eyes, right half blink eyes closed, NOTHING ELSE changes. Each figure occupies 86% of its own cell width or height, centered at 25% and 75% of canvas width. Cute warm dark brown thick outlines, flat opaque pastel fills and striped blush. Remove acrylic stands, outlines of plastic, base, shadows, text, labels and background. Only two drawings. No grid.",
+      "destination": "assets/chiikawa/sushi-atlas.png",
+      "reference": 2
+    },
+    {
+      "role": "hachiware",
+      "id": "sushi",
+      "prompt": "Edit the supplied reference art into a transparent 2:1 landscape sprite strip with exactly TWO equal square cells side by side. Isolate ONLY MIDDLE Hachiware lying completely flat on belly, chin on ground, blue ears and fringe, yellow tamagoyaki slab on back with black nori belt. Duplicate the exact same pose in both halves at the exact same scale, baseline and position. Left half open eyes, right half blink eyes closed, NOTHING ELSE changes. Each figure occupies 86% of its own cell width or height, centered at 25% and 75% of canvas width. Cute warm dark brown thick outlines, flat opaque pastel fills and striped blush. Remove acrylic stands, outlines of plastic, base, shadows, text, labels and background. Only two drawings. No grid.",
+      "destination": "assets/hachiware/sushi-atlas.png",
+      "reference": 2
+    },
+    {
+      "role": "usagi",
+      "id": "sushi",
+      "prompt": "Edit the supplied reference art into a transparent 2:1 landscape sprite strip with exactly TWO equal square cells side by side. Isolate ONLY RIGHT Usagi reclining diagonally nestled INSIDE a black gunkan seaweed cup filled with bright orange salmon roe, cucumber behind, one roe bead between long ears. Duplicate the exact same pose in both halves at the exact same scale, baseline and position. Left half open eyes, right half blink eyes closed, NOTHING ELSE changes. Each figure occupies 86% of its own cell width or height, centered at 25% and 75% of canvas width. Cute warm dark brown thick outlines, flat opaque pastel fills and striped blush. Remove acrylic stands, outlines of plastic, base, shadows, text, labels and background. Only two drawings. No grid.",
+      "destination": "assets/usagi/sushi-atlas.png",
+      "reference": 2
+    },
+    {
+      "role": "chiikawa",
+      "id": "sushichef",
+      "prompt": "Correct image 1. Dress ALL SIXTEEN instances of chiikawa in the identical sushi chef costume from row 2 columns 3 and 4 of image 1 and image 2. Add the teal and white twisted rope headband and white chef coat with teal V collar and tie to EVERY SINGLE pose, including idle, sleeping, eating, gaming, tapping and sign. Each of the 16 heads MUST wear the braided headband. Keep existing cooking poses, props, all exact positions, 4x4 grid and transparent background.",
+      "destination": "assets/chiikawa/sushichef-atlas.png",
+      "reference": 3,
+      "initialDirection": "Sushi chef matching image 2. White wrap chef coat, teal crossover trim, braided blue and white headband tied at temple. Replace ONLY the two laptop poses with a two-frame cooking action: grating a mound of green wasabi on a wooden grater, sliding it back and forth."
+    },
+    {
+      "role": "hachiware",
+      "id": "sushichef",
+      "prompt": "Correct image 1. Dress ALL SIXTEEN instances of hachiware in the identical sushi chef costume from row 2 columns 3 and 4 of image 1 and image 2. Add the teal and white twisted rope headband and white chef coat with teal V collar and tie to EVERY SINGLE pose, including idle, sleeping, eating, gaming, tapping and sign. Each of the 16 heads MUST wear the braided headband. Keep existing cooking poses, props, all exact positions, 4x4 grid and transparent background.",
+      "destination": "assets/hachiware/sushichef-atlas.png",
+      "reference": 3,
+      "initialDirection": "Sushi chef matching image 2. White wrap chef coat, teal crossover trim, braided blue and white headband tied at temple. Replace ONLY the two laptop poses with a two-frame cooking action: tilting a small star-shaped soy sauce bottle to pour soy sauce into a tiny dish."
+    },
+    {
+      "role": "usagi",
+      "id": "sushichef",
+      "prompt": "Correct image 1. Dress ALL SIXTEEN instances of usagi in the identical sushi chef costume from row 2 columns 3 and 4 of image 1 and image 2. Add the teal and white twisted rope headband and white chef coat with teal V collar and tie to EVERY SINGLE pose, including idle, sleeping, eating, gaming, tapping and sign. Each of the 16 heads MUST wear the braided headband. Keep existing cooking poses, props, all exact positions, 4x4 grid and transparent background.",
+      "destination": "assets/usagi/sushichef-atlas.png",
+      "reference": 3,
+      "initialDirection": "Sushi chef matching image 2. White wrap chef coat, teal crossover trim, braided blue and white headband tied at temple. Replace ONLY the two laptop poses with a two-frame cooking action: lifting a large pale yellow slice of pickled ginger to mouth then nibbling it."
+    },
+    {
+      "role": "chiikawa",
+      "id": "baby",
+      "prompt": "Edit image 1 preserving its exact 4x4 grid, identity of chiikawa, face, warm brown outlines, flat pastel fills, and 16 poses. Image 2 is user theme reference. Baby version exactly like image 2 with huge round head and tiny seated plump limbs, pink romper, white bib pink teddy bear emblem, tiny forehead curl. Preserve baby proportions throughout, first pair seated like reference. Square transparent atlas, exactly FOUR rows of FOUR uniformly sized cells, each full sprite centered with 6% clear padding each side within its own cell. Row 1 idle open, blink, hold riceball, bite riceball. Row 2 curled asleep, sleep bubble, mint laptop typing, typing alternate paw. Row 3 gamepad focused, gamepad happy, raise paw, tap with marks. Row 4 raise paw, tap with marks, hold cream pink-heart sign, same sign blinking. Keep theme throughout. No scenery, shadows, words, labels or grid. Genuine alpha.",
+      "destination": "assets/chiikawa/baby-atlas.png",
+      "reference": 4
+    },
+    {
+      "role": "hachiware",
+      "id": "baby",
+      "prompt": "Edit image 1 preserving its exact 4x4 grid, identity of hachiware, face, warm brown outlines, flat pastel fills, and 16 poses. Image 2 is user theme reference. Baby version exactly like image 2 with huge round head and tiny seated plump limbs, powder blue romper, white bib blue fish emblem, soft fluffy blue fringe and small pointed cat ears. Preserve baby proportions throughout, first pair seated like reference. Square transparent atlas, exactly FOUR rows of FOUR uniformly sized cells, each full sprite centered with 6% clear padding each side within its own cell. Row 1 idle open, blink, hold riceball, bite riceball. Row 2 curled asleep, sleep bubble, mint laptop typing, typing alternate paw. Row 3 gamepad focused, gamepad happy, raise paw, tap with marks. Row 4 raise paw, tap with marks, hold cream pink-heart sign, same sign blinking. Keep theme throughout. No scenery, shadows, words, labels or grid. Genuine alpha.",
+      "destination": "assets/hachiware/baby-atlas.png",
+      "reference": 4
+    },
+    {
+      "role": "usagi",
+      "id": "baby",
+      "prompt": "Edit image 1 preserving its exact 4x4 grid, identity of usagi, face, warm brown outlines, flat pastel fills, and 16 poses. Image 2 is user theme reference. Baby version exactly like image 2 with huge round head and tiny seated plump limbs, butter yellow romper, white bib yellow star emblem, tiny forehead curl, shortened pink-lined baby bunny ears. Preserve baby proportions throughout, first pair seated like reference. Square transparent atlas, exactly FOUR rows of FOUR uniformly sized cells, each full sprite centered with 6% clear padding each side within its own cell. Row 1 idle open, blink, hold riceball, bite riceball. Row 2 curled asleep, sleep bubble, mint laptop typing, typing alternate paw. Row 3 gamepad focused, gamepad happy, raise paw, tap with marks. Row 4 raise paw, tap with marks, hold cream pink-heart sign, same sign blinking. Keep theme throughout. No scenery, shadows, words, labels or grid. Genuine alpha.",
+      "destination": "assets/usagi/baby-atlas.png",
+      "reference": 4
+    }
+  ]
+}

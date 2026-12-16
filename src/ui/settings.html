@@ -1,9 +1,31 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"><title>歇一会儿 · 吉伊的陪伴手帐</title><link rel="stylesheet" href="settings.css"></head><body>
 <aside class="sidebar"><div class="brand"><span class="brand-mark">休</span><div>歇一会儿<span>CHI IKAWA · BREAK BUDDY</span></div></div><div class="nav-caption">一点陪伴，一点松弛</div>
-<nav><button class="nav-item active" data-page="home"><span>⌂</span>陪伴手帐</button><button class="nav-item" data-page="wardrobe"><span>♡</span>角色与皮肤</button><button class="nav-item" data-page="rhythm"><span>◷</span>休息节奏</button><button class="nav-item" data-page="activities"><span>✿</span>休息小事</button><button class="nav-item" data-page="calendar"><span>▦</span>工作日历</button><button class="nav-item" data-page="preferences"><span>⚙</span>偏好设置</button></nav>
+<nav><button class="nav-item active" data-page="home"><span>⌂</span>陪伴手帐</button><button class="nav-item" data-page="wardrobe"><span>♡</span>角色与皮肤</button><button class="nav-item" data-page="timer"><span>◴</span>事件倒计时</button><button class="nav-item" data-page="rhythm"><span>◷</span>休息节奏</button><button class="nav-item" data-page="activities"><span>✿</span>休息小事</button><button class="nav-item" data-page="calendar"><span>▦</span>工作日历</button><button class="nav-item" data-page="preferences"><span>⚙</span>偏好设置</button></nav>
 <div class="sidebar-note"><span>♡</span>努力工作的你，<br>也值得好好休息。</div><div class="sidebar-foot"><i></i> 本地陪伴 · 无需登录</div></aside>
-<div class="workspace"><header class="titlebar"><div class="breadcrumbs">我的桌面 <span>/</span> <b id="breadcrumb">陪伴手帐</b></div><div class="window-controls"><button id="minimize" aria-label="最小化">—</button><button id="close" aria-label="关闭设置">×</button></div></header>
+<div class="workspace"><header class="titlebar"><div class="breadcrumbs">我的桌面 <span>/</span> <b id="breadcrumb">陪伴手帐</b></div><div class="window-controls"><button id="minimize" aria-label="最小化" title="最小化"><span class="minimize-icon" aria-hidden="true"></span></button><button id="maximize" aria-label="最大化" title="最大化"><span class="maximize-icon" aria-hidden="true"></span></button><button id="close" aria-label="关闭设置">×</button></div></header>
 <main id="main">
+<section class="page" id="page-timer">
+  <div class="page-heading"><div><div class="overline">ONE THING AT A TIME</div><h1>事件倒计时</h1><p>写下要做的事，时间到了就会收到一张提醒卡片。</p></div></div>
+  <form class="form-card" id="timer-form">
+    <h2><label for="timer-event">想提醒自己什么？</label></h2>
+    <input id="timer-event" type="text" maxlength="60" placeholder="例如，去拿洗好的衣服" required>
+    <div class="divider"></div>
+    <h2>多久后提醒？</h2>
+    <div class="timer-fields">
+      <label><input type="number" min="0" max="99" value="0" id="timer-hours"> 小时</label>
+      <label><input type="number" min="0" max="59" value="5" id="timer-minutes"> 分钟</label>
+      <label><input type="number" min="0" max="59" value="0" id="timer-seconds"> 秒</label>
+    </div>
+    <button class="button primary" type="submit">开始倒计时</button>
+  </form>
+  <div class="form-card" id="timer-running" hidden>
+    <h2 id="timer-name"></h2>
+    <div class="countdown" id="timer-left" role="timer"></div>
+    <p id="timer-end" class="hint"></p>
+    <button class="button outline" id="timer-clear">取消倒计时</button>
+  </div>
+  <div class="soft-note">关闭手帐后仍会计时，暂停休息提醒也不影响倒计时。全屏或锁屏时，等你回来再提醒。</div>
+</section>
 <section class="page active" id="page-home"><div class="page-heading"><div><div class="overline">A LITTLE BREAK, A LITTLE JOY</div><h1><span id="companion-heading">今天，也有吉伊陪着你</span><span class="tiny-heart">♡</span></h1><p>认真生活的间隙，记得给自己一点休息时间。</p></div><div class="date-chip" id="today"></div></div>
 <div class="home-grid"><section class="companion-card"><div class="card-top"><label class="pill switch-label">切换角色<select id="home-character" class="character-switch"></select></label><button id="open-wardrobe" class="wardrobe-link">经典原貌 · 吉伊 ↗</button></div><div class="character-stage"><span class="doodle star-one">✧</span><span class="doodle star-two">✧</span><span class="doodle heart-one">♡</span><div class="speech" id="speech">有好好照顾自己吗？</div><canvas id="hero-character" aria-label="吉伊经典皮肤动画预览"></canvas><div class="ground"></div><div class="stage-caption"><span></span><b id="animation-label">发会儿呆</b>，也是很重要的事。</div></div><div class="companion-bottom"><div><h2><span id="companion-name">吉伊</span> <span id="companion-english">Chiikawa</span></h2><p id="companion-description">小小一只，陪你度过平常的一天。</p></div><button id="toggle-pet" class="button subtle">隐藏桌宠</button></div></section>
 <section class="rhythm-card"><div class="card-top"><h2>下一次，小憩一下</h2><span class="live-dot"></span></div><div class="countdown" id="countdown">45<span> : </span>00</div><div class="countdown-caption" id="status-text">在下一个提醒时段见</div><div class="progress-track"><div id="progress-fill"></div></div><div class="mini-row"><span>休息间隔</span><strong id="interval-summary">每 45 分钟</strong></div><div class="mini-row"><span>提醒日期</span><strong id="day-summary">中国大陆法定工作日</strong></div><div class="mini-row"><span>今天的时段</span><strong id="period-summary">09:00–12:00<br>13:30–18:00</strong></div><button class="button outline" id="preview">预览一次提醒 <span>↗</span></button><div class="pause-row"><select id="quick-pause" aria-label="暂停提醒时长"><option value="30">暂停 30 分钟</option><option value="60">暂停 1 小时</option><option value="today">今天不再提醒</option><option value="manual">直到手动恢复</option></select><button id="pause-button">暂停</button><button id="resume-button" hidden>恢复提醒</button></div></section></div>

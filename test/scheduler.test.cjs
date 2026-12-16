@@ -6,6 +6,21 @@ const { validCalendar } = require('../src/calendar.cjs');
 const time = s => new Date(`2026-12-14T${s}:00`); // Monday in local time
 const config = () => ({ ...defaults(), dayMode: 'weekdays' });
 
+test('saving character or skin preserves elapsed time and pending reminders', () => {
+  const s = new Scheduler(config(), {}, time('10:00'));
+  for (const change of [{ character: 'usagi' }, { skin: 'devil' }]) {
+    assert.equal(s.updateSettings({ ...s.settings, ...change }, time('10:20')), false);
+    assert.equal(s.dueAt, +time('10:45'));
+  }
+  s.tick(time('10:46'));
+  assert.equal(s.updateSettings({ ...s.settings, skin: 'classic' }, time('10:47')), false);
+  assert.equal(s.pending, true);
+  assert.equal(s.dueAt, +time('10:45'));
+  assert.equal(s.updateSettings({ ...s.settings, intervalMinutes: 30 }, time('10:48')), true);
+  assert.equal(s.pending, false);
+  assert.equal(s.dueAt, +time('11:18'));
+});
+
 test('startup mid-period starts a complete interval, acknowledgement resets it', () => {
   const s = new Scheduler(config(), {}, time('10:00'));
   assert.equal(s.dueAt, +time('10:45'));

@@ -6,6 +6,13 @@
   ],
   "skins": [
     { "id": "classic", "name": "经典原貌", "category": "日常", "description": "熟悉的模样，最自在的陪伴。" },
+    { "id": "sanrio", "name": "三丽鸥联名", "category": "幻想", "description": "和三丽鸥小伙伴一起逛超市。" },
+    { "id": "sushi", "name": "寿司", "category": "日常", "description": "只躺着眨眨眼，提醒时也保持待机。" },
+    { "id": "sushichef", "name": "寿司师傅", "category": "职业", "description": "系好头巾，各有一手寿司店绝活。", "officeLabels": { "chiikawa": "磨芥末", "hachiware": "倒酱油", "usagi": "吃姜片" } },
+    { "id": "baby", "name": "Baby", "category": "日常", "description": "穿着小爬服，围上专属图案的口水巾。" },
+    {"id":"nurse","name":"诊所护士","category":"职业","description":"爱心护士帽与白色制服，送来温柔的陪伴。"},
+    {"id":"dorayaki","name":"铜锣烧","category":"职业","description":"红头巾、白色工作服，一起做甜甜的铜锣烧。"},
+    {"id":"christmas","name":"圣诞主题","category":"节日","description":"红色贝雷帽与绒边披风，把节日的暖意送给你。"},
     { "id": "pajamas", "name": "软软睡衣", "category": "日常", "description": "穿上柔软的睡衣，慢下来也很好。" },
     { "id": "kfc", "name": "肯德基主题", "category": "职业", "description": "红白制服与小领结，今天也元气开工。" },
     { "id": "mcdonalds", "name": "麦当劳主题", "category": "职业", "description": "红色帽子、耳麦和围裙，快乐补给站。" },

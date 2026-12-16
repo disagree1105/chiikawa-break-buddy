@@ -25,6 +25,12 @@ const portraits = {
 
 function trayIcon(character, skin) {
   const atlas = nativeImage.createFromPath(path.join(__dirname, '..', 'assets', character, skin + '-atlas.png'));
+  if (['sanrio', 'sushi', 'baby'].includes(skin)) {
+    const { width, height } = atlas.getSize();
+    const frame = atlas.crop({ x: 0, y: 0, width: Math.floor(width / (skin === 'sushi' ? 2 : 4)),
+      height: skin === 'sushi' ? height : Math.floor(height / 4) });
+    return frame.resize({ width: process.platform === 'darwin' ? 22 : 32, quality: 'best' });
+  }
   const scale = atlas.getSize().width / (4 * 128);
   const [cx, width, chin] = portraits[character][skin] ?? portraits[character].classic;
   const side = Math.round(width * scale);

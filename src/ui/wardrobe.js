@@ -1,10 +1,11 @@
+import { drawFrame } from './sprite.js';
+
 function preview(canvas, character, skin) {
   const image = new Image();
   image.onload = () => {
     if (!canvas.isConnected) return;
     const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, 256, 256);
-    ctx.drawImage(image, 0, 0, image.naturalWidth / 4, image.naturalHeight / 4, 0, 0, 256, 256);
+    drawFrame(ctx, image, skin, 0);
     canvas.dataset.loaded = 'true';
   };
   image.onerror = () => { canvas.dataset.error = 'true'; };
@@ -13,7 +14,7 @@ function preview(canvas, character, skin) {
 export class Wardrobe {
   constructor(command, notify) {
     this.command = command; this.notify = notify; this.key = ''; this.filter = '全部';
-    document.querySelector('#main').insertAdjacentHTML('beforeend', `<section class="page" id="page-wardrobe"><div class="page-heading"><div><div class="overline">A LITTLE WARDROBE OF JOY</div><h1>今天，想和谁一起？</h1><p>选一位伙伴，再为它挑一件喜欢的衣服。点击即换装，自动记住。</p></div><span class="wardrobe-count">3 位伙伴 · 11 套外观</span></div><div id="character-picker" class="character-picker"></div><div class="wardrobe-toolbar"><div><h2>小小衣橱</h2><p id="wardrobe-caption"></p></div><div id="skin-filters" class="skin-filters"></div></div><div class="skin-grid" id="skin-grid"></div><div class="soft-note">♡ 每套外观都能陪你吃饭、办公、休息，也会在提醒时穿着同一套衣服出现。</div></section>`);
+    document.querySelector('#main').insertAdjacentHTML('beforeend', `<section class="page" id="page-wardrobe"><div class="page-heading"><div><div class="overline">A LITTLE WARDROBE OF JOY</div><h1>今天，想和谁一起？</h1><p>选一位伙伴，再为它挑一件喜欢的衣服。点击即换装，自动记住。</p></div><span class="wardrobe-count"></span></div><div id="character-picker" class="character-picker"></div><div class="wardrobe-toolbar"><div><h2>小小衣橱</h2><p id="wardrobe-caption"></p></div><div id="skin-filters" class="skin-filters"></div></div><div class="skin-grid" id="skin-grid"></div><div class="soft-note">♡ 提醒时也会穿着选中的衣服。寿司只会躺着眨眼，寿司师傅有专属动作。</div></section>`);
     document.querySelector('#skin-filters').addEventListener('click', event => {
       const target = event.target.closest('[data-filter]'); if (!target) return;
       this.filter = target.dataset.filter; this.renderSkins();
@@ -37,6 +38,7 @@ export class Wardrobe {
   }
   update(state) {
     this.state = state;
+    document.querySelector('.wardrobe-count').textContent = `${state.appearance.characters.length} 位伙伴 · ${state.appearance.skins.length} 套外观`;
     const key = `${state.settings.character}/${state.settings.skin}`;
     if (key === this.key) return;
     const changedRole = this.key.split('/')[0] !== state.settings.character;

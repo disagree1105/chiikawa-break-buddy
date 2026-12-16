@@ -17,7 +17,11 @@
 - [天使与恶魔](https://chiikawa-info.jp/p23/tenshi_akuma/fukuoka/img/main.jpg) → `assets/references/themes/angel.jpg`，拆分为两套皮肤。
 - [魔法少女](https://chiikawa-info.jp/p22/magical/img/main_2.jpg) → `assets/references/themes/magical.jpg`
 
-三位角色均有经典、睡衣、肯德基、麦当劳、餐厅、羊年、ANA、夏日祭、天使、恶魔、魔法少女，共 33 份动作图集，保存为 `assets/{chiikawa,hachiware,usagi}/{skin}-atlas.png`。图集保持生成原文件透明通道，运行时裁切帧；衣橱预览直接取各自动作图集首帧。提示词与生成记录见 `skin-generation.json`。
+三位角色均有经典、睡衣、肯德基、麦当劳、餐厅、羊年、ANA、夏日祭、天使、恶魔、魔法少女、诊所护士、铜锣烧、圣诞主题、三丽鸥联名、寿司、寿司师傅、Baby，共 54 份动作图集，保存为 `assets/{chiikawa,hachiware,usagi}/{skin}-atlas.png`。图集保持生成原文件透明通道，运行时裁切帧；衣橱预览直接取各自动作图集首帧。提示词与生成记录见 `skin-generation.json`。
+
+2026-12-16 新增主题使用用户提供的三张图片作为服装参考，分别保存为 `assets/references/themes/nurse.png`、`dorayaki.png`、`christmas.png`。三位角色各自以经典图集作为身份、线条和动作参考，经内置 imagegen 生成新的透明 4×4 图集。铜锣烧主题采用红头巾与白色工作服，进食帧改用铜锣烧；圣诞主题采用红色贝雷帽与白色绒边披风。完整提示词和生成记录见 [skin-generation-2026-12-16.json](skin-generation-2026-12-16.json)。
+
+四套追加主题使用用户提供的前四张插图和内置 imagegen 制作，[提示词与文件清单](skin-generation-sushi.json)记录了各角色的生成参数。三丽鸥联名按原图配对。寿司使用 2×1 双帧图，只播放睁眼和眨眼。寿司师傅在第 6、7 帧（从 0 开始）展示各自的拿手动作。Baby 使用粉、蓝、黄三色爬服和围兜。
 
 ## 官方角色参考
 

@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, Menu, Tray, screen, powerMonitor, shell } =
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { defaults, validateSettings } = require('./defaults.cjs');
+const { defaults, validateSettings, createCountdown } = require('./defaults.cjs');
 const { Scheduler, dateKey, pauseActive, pickActivity } = require('./scheduler.cjs');
 const { CalendarStore } = require('./calendar.cjs');
 const { trayIcon } = require('./tray-icon.cjs');
@@ -22,7 +22,7 @@ if (!singleInstance) app.quit();
 let settings, calendar, scheduler, pet, reminder, panel, sizePanel, tray, probe, timer;
 let fullscreen = false, locked = false, suspended = false, probeHealthy = false;
 let currentActivity = null, lastActivityId = null, preview = false, animationOverride = null, animationUntil = 0, saveTimer, shuttingDown = false;
-let reminderEpisode = 0, currentAnimation = 'idle';
+let reminderEpisode = 0, countdownEpisode = 0, currentAnimation = 'idle';
 const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
 
 function persist() {
@@ -80,6 +80,8 @@ function showPanel() {
   if (!panel || panel.isDestroyed()) {
     panel = createWindow('settings', { width: 1120, height: 790, minWidth: 930, minHeight: 660, frame: false, title: '歇一会儿 · 吉伊的陪伴手帐', backgroundColor: '#f9f7f2', autoHideMenuBar: true });
     panel.on('close', event => { if (!shuttingDown) { event.preventDefault(); panel.hide(); } });
+    panel.on('maximize', broadcast);
+    panel.on('unmaximize', broadcast);
     panel.once('ready-to-show', () => panel.show());
   } else { panel.show(); panel.focus(); broadcast(); }
 }
@@ -93,13 +95,14 @@ function showSizePanel() {
   sizePanel.setPosition(Math.max(r.x, Math.min(cursor.x - 155, r.x + r.width - 310)), Math.max(r.y, Math.min(cursor.y - 180, r.y + r.height - 160)));
   if (!sizePanel.webContents.isLoading()) { sizePanel.show(); sizePanel.focus(); broadcast(); }
 }
-function showWardrobe() {
+function showPage(page) {
   showPanel();
-  const open = () => panel.webContents.send('buddy:animation', { page: 'wardrobe' });
+  const open = () => panel.webContents.send('buddy:animation', { page });
   if (panel.webContents.isLoading()) panel.webContents.once('did-finish-load', open); else open();
 }
 function desiredAnimation() {
-  if (preview || (scheduler.pending && reminder.isVisible())) return Date.now() - reminderEpisode < 3200 ? 'knock' : 'wait';
+  if (settings.skin === 'sushi') return 'idle';
+  if (reminder.isVisible()) return Date.now() - (countdownEpisode || reminderEpisode) < 3200 ? 'knock' : 'wait';
   if (animationOverride && Date.now() < animationUntil) return animationOverride;
   animationOverride = null;
   return currentAnimation;
@@ -113,10 +116,10 @@ function snapshot() {
   const now = new Date(), status = scheduler.state(now);
   return {
     settings, status, animation: desiredAnimation(), fullscreen, locked, preview,
-    activity: currentActivity, reminderEpisode,
+    activity: currentActivity, reminderEpisode, countdownEpisode,
     version: app.getVersion(), appearance, platform: process.platform,
     calendar: { available: !!calendar.data[now.getFullYear()], years: Object.keys(calendar.data), error: calendar.error, updatedAt: calendar.updatedAt, source: 'NateScarlet/holiday-cn' },
-    probeHealthy,
+    probeHealthy, panelMaximized: !!panel && !panel.isDestroyed() && panel.isMaximized(),
     displays: screen.getAllDisplays().map((d, i) => ({ id: String(d.id), name: d.label || `显示器 ${i + 1}` }))
   };
 }
@@ -138,23 +141,35 @@ function updateTray() {
   tray.setContextMenu(buildMenu());
 }
 function hideReminder() { if (reminder?.isVisible()) reminder.hide(); }
+let countdownTimeout;
+function scheduleCountdown() {
+  clearTimeout(countdownTimeout);
+  const remaining = settings.countdown?.dueAt - Date.now();
+  // The regular tick also checks the deadline after sleep or clock changes.
+  if (remaining > 0 && remaining < 360000000) countdownTimeout = setTimeout(tick, remaining);
+}
 function tick() {
   const now = new Date();
   if (settings.pause && !pauseActive(settings.pause, now)) { settings.pause = null; persist(); }
   const state = scheduler.tick(now);
   const blocked = fullscreen || locked || suspended;
-  const shouldShow = (preview || state.pending) && !blocked;
+  const due = settings.countdown && +now >= settings.countdown.dueAt;
+  if (!due) countdownEpisode = 0;
+  else if (!blocked && !countdownEpisode) countdownEpisode = +now;
+  if (!state.pending && !preview) { currentActivity = null; reminderEpisode = 0; }
+  const shouldShow = (due || preview || state.pending) && !blocked;
   // The reminder portrait temporarily takes the desktop pet's place.
   // Keep the user's visibility preference intact so dismissal restores it.
   if (settings.petVisible && !blocked && !shouldShow) { if (!pet.isVisible()) pet.showInactive(); } else pet.hide();
-  if (shouldShow && !reminder.isVisible()) {
+  if (shouldShow && !due) {
     if (!currentActivity) { currentActivity = pickActivity(settings.activities, lastActivityId); lastActivityId = currentActivity?.id; }
     if (!reminderEpisode) reminderEpisode = Date.now();
+  }
+  if (shouldShow && !reminder.isVisible()) {
     placeReminder(); reminder.showInactive();
     // Play the one-shot sound in the reminder renderer after it receives the episode.
   } else if (!shouldShow) {
     hideReminder();
-    if (!state.pending && !preview) { currentActivity = null; reminderEpisode = 0; }
   }
   broadcast();
 }
@@ -165,6 +180,7 @@ function setPause(kind) {
   scheduler.reset(settings); persist(); tick(); updateTray();
 }
 function playAnimation(name) {
+  if (settings.skin === 'sushi') return;
   if (!['idle', 'eat', 'sleep', 'office', 'play', 'knock', 'auto'].includes(name)) return;
   if (name === 'auto') animationOverride = null;
   else { animationOverride = name; animationUntil = Date.now() + (name === 'knock' ? 3200 : 8000); }
@@ -174,11 +190,16 @@ function buildMenu() {
   return Menu.buildFromTemplate([
     { label: `歇一会儿 · ${appearance.characters.find(c => c.id === settings.character).name}`, enabled: false },
     { label: '切换角色', submenu: appearance.characters.map(c => ({ label: c.name, type: 'radio', checked: c.id === settings.character, click: () => runCommand('appearance', { character: c.id, skin: settings.skin }) })) },
-    { label: '更换皮肤（图片预览）…', click: showWardrobe },
+    { label: '更换皮肤（图片预览）…', click: () => showPage('wardrobe') },
+    { label: '事件倒计时…', click: () => showPage('timer') },
     { label: settings.petVisible ? '隐藏桌宠' : '显示桌宠', click: () => runCommand('visibility') },
     { label: '总在最前面', type: 'checkbox', checked: settings.alwaysOnTop, click: () => runCommand('top') },
     { type: 'separator' },
-    { label: '做点什么', submenu: [['自动陪伴', 'auto'], ['发会儿呆', 'idle'], ['吃饭时间', 'eat'], ['打个小盹', 'sleep'], ['认真办公', 'office'], ['玩一小会儿', 'play'], ['敲敲屏幕', 'knock']].map(([label, name]) => ({ label, click: () => playAnimation(name) })) },
+    { label: '做点什么', visible: settings.skin !== 'sushi', submenu: [
+      ['自动陪伴', 'auto'], ['发会儿呆', 'idle'], ['吃饭时间', 'eat'], ['打个小盹', 'sleep'],
+      [appearance.skins.find(s => s.id === settings.skin)?.officeLabels?.[settings.character] || '认真办公', 'office'],
+      ['玩一小会儿', 'play'], ['敲敲屏幕', 'knock']
+    ].map(([label, name]) => ({ label, click: () => playAnimation(name) })) },
     { label: `角色大小（${settings.petSize}）`, submenu: [
       ...[['迷你', 80], ['小', 120], ['中', 180], ['大', 240]].map(([label, value]) => ({ label: `${label} · ${value}`, type: 'radio', checked: settings.petSize === value, click: () => runCommand('size', value) })),
       { label: `自定义 · ${settings.petSize}`, type: 'radio', checked: ![80, 120, 180, 240].includes(settings.petSize), visible: ![80, 120, 180, 240].includes(settings.petSize), click: showSizePanel },
@@ -198,6 +219,11 @@ async function runCommand(name, value) {
     case 'menu': buildMenu().popup({ window: pet }); break;
     case 'close': panel?.hide(); break;
     case 'minimize': panel?.minimize(); break;
+    case 'maximize':
+      if (panel && !panel.isDestroyed()) {
+        if (panel.isMaximized()) panel.unmaximize(); else panel.maximize();
+      }
+      break;
     case 'visibility': settings.petVisible = !settings.petVisible; persist(); break;
     case 'top': settings.alwaysOnTop = !settings.alwaysOnTop; pet.setAlwaysOnTop(settings.alwaysOnTop, 'floating'); persist(); break;
     case 'size-panel': showSizePanel(); break;
@@ -217,11 +243,22 @@ async function runCommand(name, value) {
       settings.character = next.character; settings.skin = next.skin;
       persist(); break;
     }
+    case 'timer-start':
+      if (settings.countdown) throw new Error('已有倒计时，请先取消或确认提醒。');
+      settings.countdown = createCountdown(value);
+      scheduleCountdown();
+      persist(); break;
+    case 'timer-clear':
+      if (!settings.countdown || settings.countdown.dueAt !== value) break;
+      settings.countdown = null;
+      scheduleCountdown();
+      persist(); break;
     case 'pause': setPause(value); break;
     case 'preview':
       if (!preview && !scheduler.pending) { currentActivity = pickActivity(settings.activities, lastActivityId); preview = true; }
       break;
     case 'ack':
+      if (countdownEpisode || (value !== undefined && value !== reminderEpisode)) break;
       if (!preview) scheduler.acknowledge();
       preview = false; currentActivity = null; reminderEpisode = 0; hideReminder(); updateTray(); break;
     case 'calendar': await updateCalendar(); break;
@@ -287,11 +324,13 @@ if (singleInstance) app.whenReady().then(() => {
   ipcMain.handle('buddy:state', () => snapshot());
   ipcMain.handle('buddy:command', (_, name, value) => runCommand(name, value));
   ipcMain.handle('buddy:save', async (_, input) => {
-    const normalized = validateSettings({ ...input, reminderScale: settings.reminderScale });
+    const normalized = validateSettings({ ...input, countdown: settings.countdown, reminderScale: settings.reminderScale });
     if (!smoke && normalized.autostart !== settings.autostart) app.setLoginItemSettings(loginSettings(process.platform, normalized.autostart, process.execPath, ROOT, app.isPackaged));
     // UI edits cannot overwrite transient position, visibility, or pause changes.
     settings = { ...settings, ...normalized, position: settings.position, pause: settings.pause, petVisible: settings.petVisible };
-    scheduler.reset(settings); currentActivity = null; preview = false; hideReminder();
+    if (scheduler.updateSettings(settings)) {
+      currentActivity = null; preview = false; hideReminder();
+    }
     placePet(); persist(); tick(); updateTray();
     return snapshot();
   });
@@ -307,7 +346,7 @@ if (singleInstance) app.whenReady().then(() => {
   powerMonitor.on('suspend', () => { suspended = true; tick(); });
   powerMonitor.on('resume', () => { suspended = false; tick(); });
   pet.once('ready-to-show', () => { tick(); if (firstLaunch || process.argv.includes('--settings')) showPanel(); });
-  startProbe(); autoAnimation();
+  startProbe(); autoAnimation(); scheduleCountdown();
   let count = 0;
   timer = setInterval(() => { if (++count % 90 === 0) autoAnimation(); tick(); if (count % 5 === 0) updateTray(); if (count % 3600 === 0 && settings.autoCalendar && !smoke) updateCalendar(); }, 1000);
   if (settings.autoCalendar && !smoke) updateCalendar();
@@ -315,4 +354,4 @@ if (singleInstance) app.whenReady().then(() => {
   app.on('activate', showPanel);
 });
 app.on('window-all-closed', () => {});
-app.on('before-quit', () => { shuttingDown = true; clearInterval(timer); clearTimeout(saveTimer); probe?.kill(); tray?.destroy(); });
+app.on('before-quit', () => { shuttingDown = true; clearInterval(timer); clearTimeout(countdownTimeout); clearTimeout(saveTimer); probe?.kill(); tray?.destroy(); });

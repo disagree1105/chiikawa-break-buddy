@@ -12,7 +12,29 @@ function markDirty() { dirty = true; $('#save-status').textContent = '有新调�
 async function command(name, value) { try { return await window.buddy.command(name, value); } catch (e) { toast(e.message.replace(/^Error invoking remote method '[^']+': Error: /, '')); } }
 function navigate(page) { $$('.page').forEach(el => el.classList.toggle('active', el.id === `page-${page}`)); $$('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === page)); $('#breadcrumb').textContent = $(`.nav-item[data-page=${page}]`).textContent.slice(1).trim(); $('#main').scrollTop = 0; }
 function escape(value) { return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+function updateTimer(timer) {
+  $('#timer-form').hidden = !!timer;
+  $('#timer-running').hidden = !timer;
+  if (!timer) return;
+  const left = Math.max(0, Math.ceil((timer.dueAt - Date.now()) / 1000));
+  $('#timer-name').textContent = timer.event;
+  $('#timer-left').textContent = [Math.floor(left / 3600), Math.floor(left / 60) % 60, left % 60]
+    .map(n => String(n).padStart(2, '0')).join(' : ');
+  $('#timer-end').textContent = left ? '将在 ' + new Date(timer.dueAt).toLocaleString('zh-CN') + ' 提醒你' : '时间到了！';
+  $('#timer-clear').textContent = left ? '取消倒计时' : '知道了';
+}
+$('#timer-form').onsubmit = e => {
+  e.preventDefault();
+  const seconds = Number($('#timer-hours').value) * 3600 + Number($('#timer-minutes').value) * 60 + Number($('#timer-seconds').value);
+  command('timer-start', { event: $('#timer-event').value, seconds });
+};
+$('#timer-clear').onclick = () => command('timer-clear', state.settings.countdown?.dueAt);
 function update(stateIn) {
+  const maximize = $('#maximize');
+  maximize.classList.toggle('is-maximized', stateIn.panelMaximized);
+  maximize.title = stateIn.panelMaximized ? '还原' : '最大化';
+  maximize.setAttribute('aria-label', maximize.title);
+  updateTimer(stateIn.settings.countdown);
   syncSize(stateIn.settings.petSize);
   const previousLook = `${state?.settings.character}/${state?.settings.skin}`;
   state = stateIn; hero.set(state.animation);
@@ -31,13 +53,20 @@ function update(stateIn) {
   $('#companion-name').textContent = character.name; $('#companion-english').textContent = character.english;
   $('#companion-description').textContent = character.description;
   $('#open-wardrobe').textContent = `${skin.name} · 换装 ↗`;
-  $('#action-heading').textContent = `让${character.name}做点什么？`;
+  const idleOnly = skin.id === 'sushi';
+  const cooking = skin.officeLabels?.[character.id];
+  $('#action-heading').textContent = idleOnly ? '寿司只会躺着眨眨眼' : `让${character.name}做点什么？`;
+  $('.action-section .section-title span').hidden = idleOnly;
+  $('.action-section .actions').style.display = idleOnly ? 'none' : '';
+  $('#auto-action').hidden = idleOnly;
+  $('[data-action="office"] b').textContent = cooking || names.office;
+  $('[data-action="office"] small').textContent = cooking ? '寿司师傅的拿手活' : '和你一起努力';
   if (draft && previousLook !== `${state.settings.character}/${state.settings.skin}`) { draft.character = state.settings.character; draft.skin = state.settings.skin; }
   $('.version').textContent = `v${state.version}`;
 
-  $('#animation-label').textContent = names[state.animation] || '自在陪伴';
+  $('#animation-label').textContent = cooking && state.animation === 'office' ? cooking : names[state.animation] || '自在陪伴';
   const messages = { idle: '有好好照顾自己吗？', eat: '一起吃点好吃的吧！', office: '我也在认真努力喔。', sleep: '嘘……做个软软的梦。', play: '快乐也需要补充一点。', knock: '休息一下', wait: '不着急，我等你。' };
-  $('#speech').textContent = messages[state.animation] || messages.idle;
+  $('#speech').textContent = cooking && state.animation === 'office' ? '寿司店开张啦！' : messages[state.animation] || messages.idle;
   $$('[data-action]').forEach(el => el.classList.toggle('selected', el.dataset.action === state.animation));
   $('#today').textContent = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
   $('#toggle-pet').textContent = state.settings.petVisible ? '隐藏桌宠' : '显示桌宠';
@@ -94,6 +123,7 @@ async function save() {
 }
 $$('.nav-item').forEach(el => el.addEventListener('click', () => navigate(el.dataset.page)));
 $('#close').onclick = () => command('close'); $('#minimize').onclick = () => command('minimize');
+$('#maximize').onclick = () => command('maximize');
 $('#open-wardrobe').onclick = () => navigate('wardrobe');
 $('#preview').onclick = () => command('preview'); $('#toggle-pet').onclick = () => command('visibility');
 $('#pause-button').onclick = () => command('pause', $('#quick-pause').value); $('#resume-button').onclick = () => command('pause', 'resume');
@@ -116,4 +146,4 @@ $('#overrides').addEventListener('click', e => { const el = e.target.closest('[d
 $('#update-calendar').onclick = async () => { $('#update-calendar').disabled = true; $('#update-calendar').textContent = '更新中…'; await command('calendar'); $('#update-calendar').disabled = false; $('#update-calendar').textContent = '更新日历 ↻'; toast(state.calendar.error || '日历已更新并保存在本地。'); };
 $('#open-data').onclick = () => command('data'); $('#quit').onclick = () => command('quit'); $('#save').onclick = () => save();
 window.buddy.onState(update); window.buddy.getState().then(update);
-window.buddy.onAnimation(message => { if (message?.page === 'wardrobe') navigate('wardrobe'); });
+window.buddy.onAnimation(message => { if (['wardrobe', 'timer'].includes(message?.page)) navigate(message.page); });

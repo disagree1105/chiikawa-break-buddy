@@ -62,6 +62,13 @@ class Scheduler {
     this.settings = settings; this.period = null; this.dueAt = null; this.pending = false; this.lastTick = +now;
     return this.tick(now);
   }
+  updateSettings(settings, now = new Date()) {
+    const keys = ['intervalMinutes', 'periods', 'dayMode', 'weekdays', 'overrides', 'pause'];
+    const changed = keys.some(key => JSON.stringify(this.settings[key]) !== JSON.stringify(settings[key]));
+    if (changed) this.reset(settings, now);
+    else { this.settings = settings; this.tick(now); }
+    return changed;
+  }
   state(now = new Date()) {
     return { active: !!this.period, pending: this.pending, paused: this.paused, dueAt: this.dueAt, periodEnd: this.period?.end ?? null, remainingSeconds: this.dueAt ? Math.max(0, Math.ceil((this.dueAt - now) / 1000)) : null };
   }

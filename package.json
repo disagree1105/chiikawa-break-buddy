@@ -1,6 +1,6 @@
 {
   "name": "chiikawa-break-buddy",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Chiikawa desktop companions and break reminders",
   "main": "src/main.cjs",
   "author": "",
@@ -9,6 +9,7 @@
     "start": "electron .",
     "test": "node --test test/*.test.cjs",
     "test:desktop": "node scripts/smoke.cjs",
+    "test:countdown": "node scripts/countdown.cjs",
     "pack": "electron-builder --win dir --x64",
     "dist": "node scripts/package.cjs",
     "test:wardrobe": "node scripts/wardrobe.cjs",
@@ -30,6 +31,7 @@
     "files": [
       "src/**/*",
       "assets/**/*",
+      "!assets/references/**/*",
       "package.json"
     ],
     "extraResources": [
