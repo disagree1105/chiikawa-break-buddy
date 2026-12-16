@@ -51,6 +51,6 @@ const assert = require('node:assert/strict');
     const folders = await app.evaluate(({ app }) => ({ data: app.getPath('userData'), resources: process.resourcesPath }));
     console.log('Packaged app passed:', JSON.stringify(folders));
     assert.ok(fs.existsSync(path.join(root, 'release/win-unpacked/resources/native/foreground.ps1')), 'native helper is bundled');
-    assert.ok(fs.existsSync(path.join(root, 'release/win-unpacked/使用说明.md')), 'instructions are bundled');
+    assert.ok(fs.existsSync(path.join(root, 'release/win-unpacked/使用说明.txt')), 'instructions are bundled');
   } finally { await app.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
