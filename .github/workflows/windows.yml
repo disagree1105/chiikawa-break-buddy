@@ -1,0 +1,32 @@
+name: Build Windows draft asset
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        description: Existing draft release tag
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+      - name: Upload to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:TAG -ne "v$version") { throw 'Version mismatch' }
+          $draft = gh release view $env:TAG --json isDraft,assets | ConvertFrom-Json
+          if (!$draft.isDraft) { throw 'Draft required' }
+          $name = "Chiikawa-Break-Buddy-$version-win-x64.zip"
+          if ($draft.assets.name -notcontains $name) { gh release upload $env:TAG "release/$name" }
